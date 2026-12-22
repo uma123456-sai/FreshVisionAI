@@ -1,0 +1,32 @@
+# FreshVision AI - Python / Flask
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# Uploaded user images (keep the folder, ignore files inside)
+uploads/*
+!uploads/.gitkeep
+
+# Trained model weights (usually large binary files)
+model/*.h5
+model/*.keras
+model/*.pt
+model/*.pth
+model/*.onnx
+model/*.tflite
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

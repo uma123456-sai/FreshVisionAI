@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreshVision AI — Fruit &amp; Vegetable Freshness Checker</title>
+  <meta
+    name="description"
+    content="Upload a photo of any fruit or vegetable to analyze visual freshness indicators and get a Fresh or Rotten prediction with a confidence score."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Decorative soft background accents -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <!-- Navigation Header -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="FreshVision AI Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="10" fill="url(#fvGrad)" />
+            <path d="M10 13V10.5C10 9.67 10.67 9 11.5 9H14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 9H24.5C25.33 9 26 9.67 26 10.5V13" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M10 23V25.5C10 26.33 10.67 27 11.5 27H14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22 27H24.5C25.33 27 26 26.33 26 25.5V23" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18.6 11.8C14.8 12.2 12.4 15.1 12.6 19.2C12.7 21.8 14.3 23.6 16.7 23.6C20.5 23.6 23.4 20.1 23.2 14.9C23.1 12.9 21.1 11.5 18.6 11.8Z" fill="white" fill-opacity="0.95"/>
+            <path d="M15.2 21.6C16.6 18.8 18.7 16.4 21.3 14.5" stroke="#15803D" stroke-width="1.8" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="fvGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#15803D" />
+                <stop offset="1" stop-color="#22C55E" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">FreshVision <span class="brand-accent">AI</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#analyzer">Analyze</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#tips">Photo Tips</a>
+      </nav>
+
+      <span class="engine-pill" title="Active backend analysis engine">
+        <span class="status-dot" aria-hidden="true"></span>
+        Starter CV Ready
+      </span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/>
+          </svg>
+          Smart Produce Quality Check
+        </div>
+
+        <h1 class="hero-title">
+          See if your produce is <span class="highlight-fresh">fresh</span> or <span class="highlight-rotten">rotten</span> in seconds.
+        </h1>
+
+        <p class="hero-subtitle">
+          Upload a fruit or vegetable photo and let FreshVision AI inspect color vibrancy,
+          dark spots, browning, and surface condition — complete with a clear confidence score.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#analyzer" class="btn btn-primary btn-lg">
+            Start Analyzing
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#how-it-works" class="btn btn-ghost btn-lg">How It Works</a>
+        </div>
+
+        <div class="hero-highlights">
+          <div class="highlight-chip">
+            <span class="chip-check" aria-hidden="true">✓</span> Instant Local Analysis
+          </div>
+          <div class="highlight-chip">
+            <span class="chip-check" aria-hidden="true">✓</span> Confidence Score &amp; Metrics
+          </div>
+          <div class="highlight-chip">
+            <span class="chip-check" aria-hidden="true">✓</span> Beginner-Friendly Flask App
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Analyzer Workbench -->
+    <section id="analyzer" class="analyzer-section">
+      <div class="container">
+        <div class="analyzer-card">
+          <!-- Left Column: Image Upload -->
+          <div class="panel panel-upload">
+            <div class="panel-header">
+              <h2 class="panel-title">Upload Produce Image</h2>
+              <p class="panel-desc">Choose a clear photo of a single fruit or vegetable (max {{ max_upload_mb }} MB).</p>
+            </div>
+
+            <!-- Drag & Drop Zone -->
+            <div
+              id="dropZone"
+              class="drop-zone"
+              role="button"
+              tabindex="0"
+              aria-label="Upload fruit or vegetable image by clicking or dragging and dropping"
+            >
+              <input
+                type="file"
+                id="imageInput"
+                accept="image/png,image/jpeg,image/webp,image/bmp"
+                hidden
+              />
+
+              <!-- Empty State -->
+              <div id="dropPrompt" class="drop-prompt">
+                <div class="upload-icon-wrap" aria-hidden="true">
+                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <p class="drop-title">Drag &amp; drop your image here</p>
+                <p class="drop-sub">or <span class="browse-link">browse from your computer</span></p>
+                <span class="file-formats">JPG · PNG · WEBP · BMP</span>
+              </div>
+
+              <!-- Preview State -->
+              <div id="previewContainer" class="preview-container hidden">
+                <div class="preview-frame">
+                  <img id="previewImage" src="" alt="Preview of uploaded fruit or vegetable" />
+                  <div id="scanOverlay" class="scan-overlay hidden" aria-hidden="true">
+                    <div class="scan-line"></div>
+                    <span class="scan-label">Analyzing pixels...</span>
+                  </div>
+                </div>
+                <div class="file-meta">
+                  <span id="fileName" class="file-name">image.jpg</span>
+                  <span id="fileSize" class="file-size">0 KB</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inline Error Alert -->
+            <div id="errorBanner" class="error-banner hidden" role="alert">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <span id="errorText"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="upload-actions">
+              <button id="analyzeBtn" class="btn btn-primary btn-block" type="button" disabled>
+                <span id="analyzeBtnIcon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                  </svg>
+                </span>
+                <span id="analyzeSpinner" class="spinner hidden" aria-hidden="true"></span>
+                <span id="analyzeBtnText">Analyze Image</span>
+              </button>
+
+              <button id="clearBtn" class="btn btn-secondary hidden" type="button">
+                Clear
+              </button>
+            </div>
+
+            <p class="privacy-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Images are processed locally by Flask and deleted automatically after analysis.
+            </p>
+          </div>
+
+          <!-- Right Column: Analysis Results -->
+          <div class="panel panel-results" aria-live="polite">
+            <div class="panel-header">
+              <h2 class="panel-title">Analysis Result</h2>
+              <p class="panel-desc">Freshness verdict, confidence score, and visual indicators.</p>
+            </div>
+
+            <!-- Empty Placeholder State -->
+            <div id="resultEmpty" class="result-empty">
+              <div class="empty-illustration" aria-hidden="true">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="28" fill="#ECFDF5" stroke="#BBF7D0" stroke-width="2"/>
+                  <path d="M33.5 18C26.5 18.8 22 24.4 22.3 32.2C22.5 37.1 25.6 40.5 30.1 40.5C37.2 40.5 42.6 33.9 42.2 24C42.1 20.1 38.3 17.5 33.5 18Z" fill="#22C55E" fill-opacity="0.22" stroke="#16A34A" stroke-width="2.2" stroke-linejoin="round"/>
+                  <path d="M27.2 37.2C30 31.8 33.8 27.3 38.6 23.8" stroke="#15803D" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="44" cy="44" r="9" fill="white" stroke="#16A34A" stroke-width="2"/>
+                  <path d="M40.5 44L43 46.5L47.8 41.5" stroke="#16A34A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>Ready to inspect your photo</h3>
+              <p>Upload an image on the left and click <strong>Analyze Image</strong> to see whether it appears fresh or rotten.</p>
+              <div class="mini-legend">
+                <span class="legend-item"><i class="dot dot-fresh"></i> Fresh</span>
+                <span class="legend-item"><i class="dot dot-rotten"></i> Rotten</span>
+                <span class="legend-item"><i class="dot dot-score"></i> 0–100% Score</span>
+              </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="resultLoading" class="result-loading hidden">
+              <div class="pulse-ring" aria-hidden="true"></div>
+              <h3>Analyzing image quality...</h3>
+              <p>Checking color vibrancy, dark spots, browning, and surface smoothness.</p>
+            </div>
+
+            <!-- Actual Prediction Content -->
+            <div id="resultContent" class="result-content hidden">
+              <!-- Verdict + Confidence Ring -->
+              <div id="verdictCard" class="verdict-card verdict-fresh">
+                <div class="verdict-info">
+                  <span id="verdictEyebrow" class="verdict-eyebrow">Prediction</span>
+                  <div class="verdict-heading-row">
+                    <span id="verdictIcon" class="verdict-icon" aria-hidden="true"></span>
+                    <h3 id="verdictLabel" class="verdict-label">Fresh</h3>
+                  </div>
+                  <p id="confidenceLevelText" class="confidence-level-text">High confidence</p>
+                </div>
+
+                <div class="gauge-wrap" aria-label="Confidence score gauge">
+                  <svg class="gauge-svg" viewBox="0 0 100 100">
+                    <circle class="gauge-track" cx="50" cy="50" r="42" />
+                    <circle id="gaugeProgress" class="gauge-progress" cx="50" cy="50" r="42" />
+                  </svg>
+                  <div class="gauge-center">
+                    <span id="confidenceValue" class="gauge-number">0%</span>
+                    <span class="gauge-caption">Confidence</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Explanation & Practical Tip -->
+              <div class="insight-box">
+                <p id="resultSummary" class="insight-summary"></p>
+                <p id="resultTip" class="insight-tip"></p>
+              </div>
+
+              <!-- Quality Breakdown Bars -->
+              <div class="metrics-section">
+                <h4 class="metrics-title">Visual Freshness Indicators</h4>
+                <div class="metric-row">
+                  <div class="metric-label-row">
+                    <span>Color Vibrancy</span>
+                    <strong id="metricVibrancyVal">0%</strong>
+                  </div>
+                  <div class="metric-track"><div id="metricVibrancyBar" class="metric-fill"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label-row">
+                    <span>Blemish-Free Surface</span>
+                    <strong id="metricBlemishVal">0%</strong>
+                  </div>
+                  <div class="metric-track"><div id="metricBlemishBar" class="metric-fill"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label-row">
+                    <span>Surface Uniformity</span>
+                    <strong id="metricUniformityVal">0%</strong>
+                  </div>
+                  <div class="metric-track"><div id="metricUniformityBar" class="metric-fill"></div></div>
+                </div>
+                <div class="metric-row">
+                  <div class="metric-label-row">
+                    <span>Brightness Balance</span>
+                    <strong id="metricBrightnessVal">0%</strong>
+                  </div>
+                  <div class="metric-track"><div id="metricBrightnessBar" class="metric-fill"></div></div>
+                </div>
+              </div>
+
+              <!-- Expandable Technical Details -->
+              <details class="tech-details">
+                <summary>View technical analysis details</summary>
+                <div class="tech-grid">
+                  <div class="tech-item">
+                    <span>Dark Spots</span>
+                    <strong id="detailDarkSpots">0%</strong>
+                  </div>
+                  <div class="tech-item">
+                    <span>Browning Tones</span>
+                    <strong id="detailBrowning">0%</strong>
+                  </div>
+                  <div class="tech-item">
+                    <span>Gray Patches</span>
+                    <strong id="detailGrayMold">0%</strong>
+                  </div>
+                  <div class="tech-item">
+                    <span>Avg. Saturation</span>
+                    <strong id="detailSaturation">0%</strong>
+                  </div>
+                  <div class="tech-item">
+                    <span>Freshness Index</span>
+                    <strong id="detailFreshnessScore">0 / 100</strong>
+                  </div>
+                  <div class="tech-item">
+                    <span>Image Size</span>
+                    <strong id="detailImageSize">—</strong>
+                  </div>
+                </div>
+                <p class="engine-meta">Engine: <span id="detailEngine">{{ engine_name }}</span></p>
+              </details>
+
+              <button id="analyzeAnotherBtn" class="btn btn-secondary btn-block" type="button">
+                Analyze Another Image
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Recent Scans Strip -->
+        <div id="historySection" class="history-section hidden">
+          <div class="history-header">
+            <h3>Recent Scans (This Session)</h3>
+            <button id="clearHistoryBtn" class="text-btn" type="button">Clear history</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+
+        <!-- Transparency Disclaimer -->
+        <p class="disclaimer-bar">
+          <strong>Starter Mode Note:</strong> This version uses a lightweight computer-vision analyzer
+          (<code>analyzer.py</code>) so you can run and learn the app immediately without large model downloads.
+          You can plug in a trained TensorFlow or PyTorch model later inside <code>model/</code>.
+          Always inspect food visually and by smell before eating.
+        </p>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="info-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">Simple 3-Step Flow</span>
+          <h2>How FreshVision AI Works</h2>
+          <p>Behind the clean interface is a beginner-friendly Python + Flask pipeline you can read and customize.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">01</span>
+            <h3>Upload a Photo</h3>
+            <p>
+              Select or drag a JPG, PNG, WEBP, or BMP image. JavaScript previews it instantly
+              and sends it securely to the Flask <code>/analyze</code> endpoint.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">02</span>
+            <h3>Inspect Freshness Clues</h3>
+            <p>
+              <code>analyzer.py</code> separates the produce from plain backgrounds, converts pixels
+              to HSV color space, and checks vibrancy, dark spots, browning, and smoothness.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">03</span>
+            <h3>Review Score &amp; Verdict</h3>
+            <p>
+              Flask returns clean JSON with a <strong>Fresh</strong> or <strong>Rotten</strong> prediction,
+              a confidence score, breakdown bars, and a practical explanation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Photo Tips -->
+    <section id="tips" class="info-section tips-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-kicker">Best Results</span>
+          <h2>Tips for Accurate Predictions</h2>
+          <p>A clear photo helps both starter computer-vision analyzers and trained ML models perform better.</p>
+        </div>
+
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">☀️</div>
+            <h3>Use Good Lighting</h3>
+            <p>Take photos in soft natural daylight so dark shadows aren't mistaken for bruises or rot.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">🎯</div>
+            <h3>Center One Item</h3>
+            <p>Frame a single fruit or vegetable close up so it fills most of the image clearly.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">🧼</div>
+            <h3>Plain Background</h3>
+            <p>A clean light table or solid countertop lets the analyzer isolate the produce easily.</p>
+          </div>
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">🔍</div>
+            <h3>Keep It in Focus</h3>
+            <p>Sharp images reveal subtle surface spots, mold texture, and natural skin gloss.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">FreshVision AI — Built with Python, Flask, HTML, CSS &amp; JavaScript</p>
+      <p class="footer-note">Educational starter project • Do not rely solely on software for food safety decisions.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

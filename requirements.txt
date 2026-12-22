@@ -1,0 +1,5 @@
+# Python dependencies for FreshVision AI
+# Install them with: pip install -r requirements.txt
+
+Flask>=3.0.0
+Pillow>=10.0.0
