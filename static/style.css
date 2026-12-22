@@ -1154,7 +1154,41 @@ body {
 }
 
 .tip-icon {
-  font-size: 1.6rem;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff8ed;
+  color: #d97706;
+  box-shadow: 0 7px 18px rgba(18, 33, 25, 0.08);
+}
+
+.tip-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.target-icon {
+  background: #fdf2f8;
+  color: #db2777;
+}
+
+.background-icon {
+  background: #f5edff;
+  color: #9333ea;
+}
+
+.focus-icon {
+  background: #edf5ff;
+  color: #2563eb;
+}
+
+.sun-icon {
+  background: #fff7ed;
+  color: #ea580c;
   margin-bottom: 10px;
 }
 
