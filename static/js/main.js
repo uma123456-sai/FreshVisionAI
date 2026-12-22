@@ -266,7 +266,7 @@
     detailSaturation.textContent = `${details.avg_saturation_percent ?? 0}%`;
     detailFreshnessScore.textContent = `${data.freshness_score ?? 0} / 100`;
     detailImageSize.textContent = details.image_size || "—";
-    detailEngine.textContent = data.engine || "Starter CV";
+    detailEngine.textContent = data.engine || "Browser Computer Vision";
 
     resultEmpty.classList.add("hidden");
     resultContent.classList.remove("hidden");
